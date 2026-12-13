@@ -23,6 +23,7 @@
 > - **KR1:** 20% of users who reach day 60 are still practicing with their personal Steady Plan 4 weeks later (from 0% today; the plan doesn't exist yet).
 > - **KR2:** Share of users past day 90 who keep a weekly practice routine (practicing on at least 3 days a week) rises from an estimated ~10% to 20%.
 > - **KR3:** Day-120 retention of users who joined during a stressful period rises from an estimated ~20% to 30%.
+> - **Revenue check (tracked with the KRs):** premium renewal among subscribers past day 90 rises from an estimated ~40% to 50%.
 
 ## 4. AI pressure-test
 
