@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fable Growth · Final presentation · Michal Masika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F1EA; --paper:#FFFDF9; --ink:#1E2733; --ink2:#4A5563; --mute:#8A93A0; --line:#E3DCD0;
+  --teal:#2E7D6E; --teal-l:#DCEFEA;
+  --lav:#6E5FB0; --lav-l:#E8E4F6;
+  --coral:#D2604A; --coral-l:#F8E1DB;
+  --sun:#D99A2B; --sun-l:#F8ECD3;
+  --navy:#22344D;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
+body{overflow:hidden}
+
+/* top bar */
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:18px;padding:0 28px;z-index:20;background:rgba(245,241,234,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--serif);font-weight:600;font-size:18px;white-space:nowrap}
+.brand span{color:var(--teal)}
+.modnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.modnav button{border:1px solid var(--line);background:var(--paper);color:var(--ink2);font:500 12.5px var(--sans);padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.2s}
+.modnav button:hover{border-color:var(--ink2)}
+.modnav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.progress{position:fixed;top:56px;left:0;height:3px;background:var(--teal);z-index:21;transition:width .35s ease}
+
+/* slides */
+.deck{position:fixed;inset:56px 0 0 0}
+.slide{position:absolute;inset:0;padding:40px 56px 84px;overflow-y:auto;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease,visibility .45s}
+.slide.on{opacity:1;visibility:visible;transform:none}
+.inner{max-width:1180px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.kicker{font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.kicker .pill{background:var(--ink);color:#fff;padding:3px 9px;border-radius:999px;letter-spacing:.08em}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,4.6vw,60px);line-height:1.06;letter-spacing:-.01em}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(26px,3vw,40px);line-height:1.12;letter-spacing:-.01em;margin-bottom:8px}
+h3{font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.25;margin-bottom:6px}
+.lede{font-size:clamp(16px,1.35vw,19px);color:var(--ink2);max-width:860px;margin-top:6px}
+.small{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px}
+.t-kr1{background:var(--lav-l);color:var(--lav)} .t-kr2{background:var(--teal-l);color:var(--teal)}
+.t-kr3{background:var(--coral-l);color:var(--coral)} .t-rev{background:var(--sun-l);color:#9A6A12}
+.t-no{background:#2A2F38;color:#fff}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g5{grid-template-columns:repeat(5,1fr)}
+.mt{margin-top:26px} .mt-s{margin-top:14px}
+
+/* nav buttons */
+.ctrl{position:fixed;bottom:22px;right:28px;display:flex;gap:8px;align-items:center;z-index:20}
+.ctrl button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:18px;color:var(--ink)}
+.ctrl button:hover{background:var(--ink);color:#fff}
+.count{font:500 13px var(--sans);color:var(--mute);margin-right:6px;min-width:52px;text-align:right}
+.hint{transition:opacity .3s;position:fixed;bottom:30px;left:28px;font-size:12px;color:var(--mute);z-index:20}
+
+/* title */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center}
+.hero h1 em{font-style:italic;color:var(--teal)}
+.hero-art{position:relative;aspect-ratio:1;max-width:440px;justify-self:center;width:100%}
+.meta{display:flex;gap:28px;margin-top:30px;flex-wrap:wrap}
+.meta div{font-size:13px;color:var(--ink2)} .meta b{display:block;font:600 15px var(--sans);color:var(--ink)}
+
+/* one sentence */
+.oneline{font-family:var(--serif);font-size:clamp(22px,2.4vw,32px);line-height:1.3;max-width:1000px}
+.oneline mark{background:linear-gradient(transparent 60%,var(--teal-l) 60%);color:inherit;padding:0 2px}
+.oneline mark.c{background:linear-gradient(transparent 60%,var(--coral-l) 60%)}
+.oneline mark.s{background:linear-gradient(transparent 60%,var(--sun-l) 60%)}
+
+/* cascade */
+.cascade{display:flex;flex-direction:column;gap:10px}
+.step{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;position:relative}
+.step .q{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:10px}
+.step .num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;flex:none}
+.step p{font-size:15px}
+.step p b{color:var(--ink)}
+
+/* hard no stamp */
+.stamp{border:2px dashed var(--coral);border-radius:14px;padding:16px 18px;background:#FFF6F3;position:relative}
+.stamp::before{content:'HARD NO';position:absolute;top:-11px;left:16px;background:var(--coral);color:#fff;font:700 11px var(--sans);letter-spacing:.14em;padding:3px 9px;border-radius:5px}
+
+/* OKR tree */
+.okr-obj{background:var(--ink);color:#fff;border-radius:16px;padding:18px 22px;font-family:var(--serif);font-size:21px;text-align:center}
+.okr-obj small{display:block;font:600 11px var(--sans);letter-spacing:.14em;color:#9FB3C8;margin-bottom:4px}
+.krs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px;position:relative}
+.kr{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;border-top:5px solid}
+.kr .lbl{margin-bottom:8px}
+.kr p{font-size:14px;min-height:62px}
+.bar{height:10px;background:#EEE8DE;border-radius:6px;position:relative;margin:14px 0 6px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;opacity:.35}
+.bar u{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.bar-l{display:flex;justify-content:space-between;font:600 12px var(--sans);color:var(--ink2)}
+.ns{position:absolute;top:-10px;right:10px;background:var(--teal);color:#fff;font:700 10px var(--sans);letter-spacing:.1em;padding:3px 7px;border-radius:5px}
+
+/* lab slide */
+.lab{display:grid;grid-template-columns:1.05fr 1fr;gap:20px;margin-top:22px}
+.lab .col{display:flex;flex-direction:column;gap:16px}
+.box-h{font:700 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.prompt{white-space:pre-line;background:#1C232D;color:#E8EDF2;border-radius:14px;padding:18px 20px;font:14px/1.6 'SFMono-Regular',Consolas,'Liberation Mono',monospace;position:relative;outline:none}
+.prompt .box-h{color:#8FD3C2}
+.prompt .src{display:block;margin-top:10px;font:12px var(--sans);color:#8C98A6}
+.prompt[contenteditable]:focus{box-shadow:0 0 0 3px rgba(46,125,110,.45)}
+.prompt .edit{position:absolute;top:12px;right:14px;font:11px var(--sans);color:#8C98A6}
+.prompt .ph{color:#8C98A6;font-style:italic}
+.find{border-left:5px solid var(--teal)}
+.find .box-h{color:var(--teal)}
+.chg{display:grid;grid-template-columns:1fr 28px 1fr;gap:8px;align-items:center;margin-top:10px}
+.chg div{font-size:13.5px;padding:10px 12px;border-radius:10px}
+.chg .bef{background:#F2ECE3;color:var(--ink2);text-decoration:line-through;text-decoration-color:rgba(210,96,74,.6)}
+.chg .aft{background:var(--teal-l);color:#1C4F45;font-weight:500}
+.chg .arr{text-align:center;color:var(--mute);font-size:18px}
+.take{background:var(--ink);color:#fff;border-radius:16px;padding:22px 24px;position:relative;overflow:hidden}
+.take .box-h{color:#F2C46D}
+.take p{font-family:var(--serif);font-size:21px;line-height:1.3}
+.take ul{margin-top:12px;padding-left:18px;color:#C9D3DD;font-size:14px}
+.take ul li{margin:4px 0}
+
+/* matrix + rice */
+.matrix{display:grid;grid-template-columns:28px 1fr 1fr;grid-template-rows:1fr 1fr 24px;gap:8px;height:100%}
+.matrix .ax{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;justify-content:center}
+.matrix .ax.y{writing-mode:vertical-rl;transform:rotate(180deg)}
+.quad{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--paper)}
+.quad h4{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.chip{display:inline-block;font-size:12px;padding:4px 8px;border-radius:7px;margin:0 4px 5px 0;background:#F1ECE4;color:var(--ink2)}
+.q-now{background:var(--teal-l);border-color:#BFE0D7} .q-now h4{color:var(--teal)} .q-now .chip{background:#fff;color:var(--ink)}
+.q-plan{background:var(--lav-l);border-color:#D3CCEE} .q-plan h4{color:var(--lav)} .q-plan .chip{background:#fff}
+.q-gap h4{color:var(--sun)} .q-avoid{background:#F4EFEA} .q-avoid h4{color:var(--coral)}
+.chip.rock{background:var(--ink)!important;color:#fff!important}
+.rice{display:flex;flex-direction:column;gap:7px}
+.rice .r{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;font-size:13px}
+.rice .r .t{height:16px;border-radius:5px;background:#EFE9DF;position:relative}
+.rice .r .t i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.rice .r b{font-weight:600;text-align:right}
+
+/* roadmap */
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px;position:relative}
+.lane{border-radius:16px;padding:16px;background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.lane-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:2px}
+.lane-h b{font-family:var(--serif);font-size:22px}
+.lane-h span{font-size:12px;color:var(--mute)}
+.bet{border-radius:10px;padding:10px 12px;font-size:13.5px;border-left:4px solid;background:#FBF8F3}
+.bet .tag{margin-bottom:5px}
+.bet em{display:block;color:var(--mute);font-size:12px;margin-top:4px;font-style:normal}
+.bet.k1{border-color:var(--lav)} .bet.k2{border-color:var(--teal)} .bet.k3{border-color:var(--coral)} .bet.rv{border-color:var(--sun)} .bet.op{border-color:#B9B1A4}
+.lane.later{background:repeating-linear-gradient(135deg,#FFFDF9 0 12px,#FAF6EF 12px 24px)}
+.arrow-band{height:8px;border-radius:5px;background:linear-gradient(90deg,var(--teal),var(--lav),#C9C0B2);margin-top:14px}
+.signal{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--ink2)}
+.signal b{color:var(--ink)}
+
+/* charter */
+.life{position:relative;margin-top:22px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px 22px 18px}
+.axis{display:grid;grid-template-columns:repeat(120,1fr);height:22px;position:relative;margin:0 0 6px}
+.tick{position:absolute;top:0;font:600 12px var(--sans);color:var(--ink2);transform:translateX(-50%)}
+.track{position:relative;height:46px;margin:8px 0}
+.band{position:absolute;top:0;bottom:0;border-radius:10px;padding:6px 12px;font-size:12.5px;display:flex;flex-direction:column;justify-content:center;line-height:1.25;overflow:hidden}
+.band b{font-size:13px}
+.vline{position:absolute;top:30px;bottom:56px;width:0;border-left:1px dashed #CFC6B8}
+.ladder{display:flex;gap:0;align-items:stretch;margin-top:6px}
+.rung{flex:1;padding:12px 14px;background:var(--paper);border:1px solid var(--line);position:relative;font-size:13px}
+.rung:first-child{border-radius:12px 0 0 12px} .rung:last-child{border-radius:0 12px 12px 0}
+.rung+ .rung{border-left:none}
+.rung .w{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:3px}
+.rung b{display:block;font-size:14px;margin-bottom:2px}
+.veto{margin-top:12px;display:flex;gap:12px;align-items:center;background:#2A2F38;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px}
+.veto .shield{font-size:22px}
+
+/* message anatomy */
+.msg{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 24px;font-size:15px;line-height:1.75}
+.msg .seg{padding:1px 3px;border-radius:4px}
+.s1{background:var(--teal-l)} .s2{background:var(--coral-l)} .s3{background:#EEE8DE} .s4{background:var(--lav-l)} .s5{background:#FBE3B8} .s6{background:#DDE6F2} .s7{background:#E3F1D7}
+.legend{display:flex;flex-direction:column;gap:9px}
+.legend div{display:grid;grid-template-columns:14px 1fr;gap:10px;align-items:start;font-size:13.5px}
+.legend i{width:14px;height:14px;border-radius:4px;margin-top:3px}
+.legend b{display:block}
+.legend span{color:var(--ink2)}
+
+/* business case */
+.math{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.math{flex-wrap:nowrap!important;gap:6px!important}.math .n{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 8px;text-align:center;flex:1;min-width:0}
+.math .n b{display:block;font-family:var(--serif);font-size:21px;line-height:1.1}
+.math .n span{font-size:10.5px;color:var(--mute);line-height:1.25;display:block}
+.math .op{font-size:20px;color:var(--mute)}
+.math .n.big{background:var(--ink);color:#fff;border-color:var(--ink)} .math .n.big span{color:#9FB3C8}
+.assump{display:flex;flex-direction:column;gap:10px}
+.as{display:grid;grid-template-columns:30px 1fr 86px;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13.5px}
+.as .rk{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.risk{display:flex;gap:3px} .risk i{flex:1;height:8px;border-radius:3px;background:#E9E2D6} .risk i.on{background:var(--coral)}
+.kill{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:16px;overflow:hidden;border:2px solid var(--ink);margin-top:10px}
+.kill div{padding:12px 14px;font-size:12.5px;line-height:1.4;background:var(--paper)}
+.kill div+div{border-left:1px solid var(--line)}
+.kill b{display:block;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--coral);margin-bottom:5px}
+.kill .last{background:#2A2F38;color:#fff} .kill .last b{color:#F2C46D}
+
+/* thread */
+.thread{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:26px;position:relative}
+.thread::before{content:'';position:absolute;top:22px;left:10%;right:10%;height:3px;background:linear-gradient(90deg,var(--lav),var(--teal),var(--coral),var(--sun),var(--ink));border-radius:3px}
+.node{text-align:center;padding:0 10px;position:relative}
+.node .dot{width:46px;height:46px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;color:#fff;font:700 14px var(--sans);border:4px solid var(--bg);position:relative;z-index:1}
+.node h4{font-family:var(--serif);font-size:17px;margin-bottom:4px}
+.node .no{font-size:12.5px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;color:var(--ink2);text-align:left}
+.node .no b{color:var(--coral);font-size:10.5px;letter-spacing:.1em;display:block;margin-bottom:2px}
+.tk{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:18px}
+.tk .card{padding:16px}
+.tk .card .m{font:700 11px var(--sans);letter-spacing:.12em;color:var(--mute);margin-bottom:6px}
+.tk .card p{font-family:var(--serif);font-size:16.5px;line-height:1.3}
+
+/* divider slide */
+.div-num{font-family:var(--serif);font-size:140px;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--ink);opacity:.2}
+
+@media (max-width:980px){
+  .slide{padding:28px 20px 84px}
+  .hero,.lab,.g2,.g3,.g5,.krs,.lanes,.tk,.thread,.kill{grid-template-columns:1fr}
+  .thread::before{display:none}
+  .step{grid-template-columns:1fr}
+  .hint{display:none}
+  .modnav{display:none}
+}
+@media print{
+  body{overflow:visible} .topbar,.ctrl,.hint,.progress{display:none}
+  .deck{position:static} .slide{position:relative;opacity:1;visibility:visible;transform:none;page-break-after:always;padding:30px;overflow:visible}
+}
+/* additions for final-presentation */
+.pitch{font-family:var(--serif);font-size:clamp(19px,1.7vw,24px);line-height:1.38;color:var(--ink);margin-top:18px;max-width:640px;border-left:4px solid var(--teal);padding-left:16px}
+.who{margin-top:22px;font:600 14px var(--sans);color:var(--ink2);letter-spacing:.02em}
+.repo-btn{display:inline-flex;align-items:center;gap:10px;margin-top:20px;background:var(--ink);color:#fff;text-decoration:none;font:600 14px var(--sans);padding:12px 20px;border-radius:999px;transition:.2s;box-shadow:0 6px 18px rgba(30,39,51,.18)}
+.repo-btn:hover{background:var(--teal);transform:translateY(-1px)}
+.chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chain span{font:600 13px var(--sans);padding:8px 14px;border-radius:999px}
+.chain i{color:var(--mute);font-style:normal}
+.cd{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:start;margin-top:8px;font-size:13.5px}
+.cd .tag{text-align:center}
+.chip.nochip{background:var(--coral)!important;color:#fff!important}
+.duel{display:flex;align-items:center;gap:14px;margin:4px 0 12px}
+.duel div{background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;text-align:center}
+.duel div b{display:block;font-family:var(--serif);font-size:34px;line-height:1}
+.duel div span{font-size:11.5px;color:#C9D3DD}
+.duel div.lo{background:#EEE8DE;color:var(--ink)} .duel div.lo span{color:var(--ink2)}
+.duel i{font-style:normal;color:var(--mute)}
+.q-big{font-family:var(--serif);font-size:19px;line-height:1.35;margin:4px 0 10px}
+.card.mini{padding:12px 14px} .card.mini b{font-size:13.5px}
+ul.tight{padding-left:16px;font-size:13px;color:var(--ink2)} ul.tight li{margin:3px 0} ul.tight b{color:var(--ink);font-size:13px}
+.life{padding:14px 18px 14px;margin-top:14px} .track{height:42px;margin:6px 0}
+.rung.veto-r{background:#2A2F38;color:#fff} .rung.veto-r .w{color:#F2C46D}
+/* roadmap mirror */
+.krstrip{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:14px;color:var(--ink2);margin:4px 0 16px}
+.krstrip b,.rms b{font-weight:700;margin-right:4px}
+.k1{color:var(--lav)} .k2{color:var(--teal)} .k3{color:var(--coral)} .rv{color:#9A6A12}
+.rm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.rmh{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--line);padding-bottom:6px;margin-bottom:10px}
+.rmh b{font-family:var(--serif);font-size:26px} .rmh span{font-size:13px;color:var(--mute)}
+.now .rmh{border-bottom:4px solid var(--teal)}
+.rmc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.now .rmc{border-top:5px solid var(--teal)}
+.later .rmc{background:transparent;border:2px dashed #C9C0B2}
+.rmt{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.rmt h4{font:600 14.5px var(--sans);line-height:1.25}
+.rmt em{font:600 10px var(--sans);letter-spacing:.06em;text-transform:uppercase;font-style:normal;white-space:nowrap;border:1px solid var(--line);color:var(--mute);padding:2px 6px;border-radius:5px}
+.now .rmt em{border-color:var(--teal);color:var(--teal)}
+.rmc p{font-size:12.5px;color:var(--ink2);margin:4px 0}
+.rmo{font:600 12.5px var(--sans);margin-top:2px}
+.rms{font-size:12.5px;color:var(--ink2)}
+.rmw{font-size:11.5px;color:var(--mute);border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.nos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.nosh{grid-column:1/-1;font:700 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);border-bottom:3px solid var(--ink);padding-bottom:4px}
+.no2{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--coral);border-radius:8px;padding:8px 12px;font-size:12.5px}
+.no2 b{display:block;font-size:13.5px} .no2 span{color:var(--ink2)}
+/* business case */
+.ue{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.ue div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.ue b{display:block;font-family:var(--serif);font-size:20px;line-height:1.1}
+.ue span{font-size:11px;color:var(--mute);line-height:1.25;display:block}
+.tl{display:grid;grid-template-columns:repeat(5,1fr);margin-top:14px;position:relative}
+.tl::before{content:'';position:absolute;top:7px;left:10%;right:10%;height:2px;background:var(--line)}
+.tl div{text-align:center;position:relative;padding-top:20px;font-size:11.5px}
+.tl div::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:var(--teal);border:3px solid var(--bg)}
+.tl div.hot::before{background:var(--coral)}
+.tl b{display:block;font-size:12.5px} .tl span{color:var(--mute)}
+.killv{border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin-top:6px}
+.killv div{padding:8px 12px;font-size:12.5px;line-height:1.4;background:var(--paper)}
+.killv div+div{border-top:1px solid var(--line)}
+.killv b{font:700 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--coral);margin-right:8px}
+.killv .last{background:#2A2F38;color:#fff} .killv .last b{color:#F2C46D}
+.math{flex-wrap:nowrap!important;gap:6px!important}
+.math .n{padding:8px 6px!important;flex:1;min-width:0!important}
+.math .n b{font-size:20px!important} .math .n span{font-size:10.5px!important;line-height:1.25;display:block}
+/* thread */
+.node .no.yes{border-style:dashed} .node .no.yes b{color:var(--teal)}
+/* insights */
+.ins{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.insc{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 22px 20px;border-top:6px solid var(--c);position:relative}
+.insc .ico{width:64px;height:64px;border-radius:16px;background:var(--cl);color:var(--c);display:grid;place-items:center;margin-bottom:12px}
+.ins-k{font:700 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--c);margin-bottom:4px}
+.insc h3{font-size:21px;margin-bottom:8px}
+.insc p{font-size:14px;color:var(--ink2)}
+.ins-q{margin-top:12px;font-family:var(--serif);font-size:16px;line-height:1.35;color:var(--ink);background:var(--cl);border-radius:10px;padding:10px 12px}
+.ins-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ins-tags span{font:600 12px var(--sans);background:var(--cl);color:var(--c);padding:5px 10px;border-radius:999px}
+@media (max-width:980px){.rm,.nos,.ins,.ue,.tl{grid-template-columns:1fr}.math{flex-wrap:wrap!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Fable <span>Growth</span></div>
+  <nav class="modnav" id="modnav"></nav>
+</header>
+<div class="progress" id="progress"></div>
+
+<main class="deck" id="deck">
+
+<!-- 1 · TITLE -->
+<section class="slide" data-mod="Intro">
+ <div class="inner">
+  <div class="hero">
+   <div>
+    <div class="kicker">Product School · Product Leadership · Final project</div>
+    <h1 style="font-size:clamp(48px,6.4vw,88px)">Fable <em>Growth</em></h1>
+    <p class="pitch">A personal keeping-well ritual built from each user's own recovery history, so that feeling better becomes a reason to stay instead of a reason to leave.</p>
+    <div class="who">Michal Masika · Product Leadership · November 2026</div>
+    <a class="repo-btn" href="https://github.com/Maznica/product-leadership-final" target="_blank" rel="noopener">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      View the repo on GitHub
+    </a>
+   </div>
+   <div class="hero-art">
+    <svg viewBox="0 0 400 400" width="100%" height="100%" aria-hidden="true">
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DCEFEA"/><stop offset="1" stop-color="#E8E4F6"/></linearGradient></defs>
+      <circle cx="200" cy="200" r="190" fill="url(#g1)"/>
+      <circle cx="200" cy="200" r="140" fill="none" stroke="#2E7D6E" stroke-opacity=".25" stroke-width="2" stroke-dasharray="4 8"/>
+      <circle cx="200" cy="200" r="92" fill="none" stroke="#6E5FB0" stroke-opacity=".3" stroke-width="2"/>
+      <path d="M40 290 C 90 290, 100 110, 150 120 S 210 230, 250 215 S 320 200, 365 200" fill="none" stroke="#1E2733" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="150" cy="120" r="9" fill="#D2604A"/><circle cx="250" cy="215" r="9" fill="#2E7D6E"/><circle cx="365" cy="200" r="9" fill="#2E7D6E"/>
+      <text x="150" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#D2604A">the hard stretch</text>
+      <text x="250" y="248" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#2E7D6E">day 60: graduation</text>
+      <text x="330" y="180" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#2E7D6E">staying well</text>
+    </svg>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 · PROBLEM -->
+<section class="slide" data-mod="Intro">
+ <div class="inner">
+  <div class="kicker">The problem</div>
+  <h2>Fable's success is causing its churn.</h2>
+  <p class="lede">Users come in during a hard stretch, feel better within 90–120 days and leave. Fable does the job it was hired for, then has no next job to offer. The users who leave are the most engaged ones and the most likely to pay.</p>
+  <div class="grid g2 mt" style="grid-template-columns:1.5fr 1fr;align-items:stretch">
+   <div class="card">
+    <svg viewBox="0 0 640 300" width="100%" role="img" aria-label="Illustrative retention curves">
+     <rect x="330" y="20" width="110" height="230" fill="#F8E1DB" opacity=".7" rx="6"/>
+     <text x="385" y="40" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#D2604A">THE CLIFF</text>
+     <text x="385" y="56" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#D2604A">days 90–120</text>
+     <g stroke="#E3DCD0"><line x1="60" y1="250" x2="620" y2="250"/><line x1="60" y1="20" x2="60" y2="250"/></g>
+     <g font-family="Inter,sans-serif" font-size="11" fill="#8A93A0" text-anchor="middle">
+      <text x="60" y="268">0</text><text x="170" y="268">30</text><text x="275" y="268">60</text><text x="385" y="268">90</text><text x="440" y="268">120</text><text x="620" y="268">180</text>
+      <text x="340" y="292">days since joining</text>
+     </g>
+     <g font-family="Inter,sans-serif" font-size="11" fill="#8A93A0" text-anchor="end"><text x="52" y="25">100%</text><text x="52" y="140">50%</text><text x="52" y="254">0</text></g>
+     <path d="M60 25 C 150 50, 260 80, 385 95 S 560 115, 620 120" fill="none" stroke="#6E5FB0" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+     <path d="M60 25 C 150 40, 240 70, 330 120 S 410 200, 440 205 S 560 215, 620 218" fill="none" stroke="#D2604A" stroke-width="4" stroke-linecap="round"/>
+     <path d="M330 120 C 380 140, 410 175, 440 182 S 560 185, 620 186" fill="none" stroke="#2E7D6E" stroke-width="3" stroke-dasharray="8 6"/>
+     <circle cx="440" cy="205" r="5" fill="#D2604A"/><text x="452" y="222" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#D2604A">~20% at day 120</text>
+     <circle cx="440" cy="182" r="5" fill="#2E7D6E"/><text x="452" y="176" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#2E7D6E">target 30% (KR3)</text>
+     <text x="520" y="110" font-family="Inter,sans-serif" font-size="12" fill="#6E5FB0">sleep ritualists</text>
+     <text x="150" y="80" font-family="Inter,sans-serif" font-size="12" fill="#D2604A" font-weight="600">stress cohort</text>
+    </svg>
+    <div class="small">Illustrative curves from the Module 1 diagnosis (the case has no user data). Sleep users stay because their use is tied to a daily routine.</div>
+   </div>
+   <div class="grid" style="gap:12px">
+    <div class="card"><h3>Why users leave</h3><p style="font-size:14px;color:var(--ink2)">Fable is "the app for when things are hard", so stopping feels like recovery. Use is set off by distress, not tied to a daily routine.</p></div>
+    <div class="card"><h3>What it isn't</h3><p style="font-size:14px;color:var(--ink2)">Not onboarding, not price, not rivals pulling users away. The main competitor is the user who decides <i>"I'm fine now, I don't need an app."</i></p></div>
+    <div class="card" style="background:var(--ink);color:#fff;border-color:var(--ink)"><h3 style="color:#F2C46D">So the question is</h3><p style="font-size:15px">What is Fable for once life is okay again?</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 · M1 STRATEGY -->
+<section class="slide" data-mod="M1 Strategy">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M1</span> Product strategy · Playing to Win</div>
+  <p class="oneline">I chose to play for <mark>premium "stress graduates" at days 60–120</mark> and win by <mark class="s">owning the moment no competitor serves: the day a user feels better</mark>. The single hard bet is <mark class="c">Fable Steady</mark>.</p>
+  <div class="grid mt" style="grid-template-columns:1.6fr 1fr;align-items:start">
+   <div class="cascade">
+    <div class="step"><div class="q"><span class="num" style="background:var(--lav)">1</span>Winning aspiration</div><p>Become the default <b>"keeping well" habit</b> for adults aged 25–45, measured by users who practice at least 3 days a week past day 90.</p></div>
+    <div class="step"><div class="q"><span class="num" style="background:var(--teal)">2</span>Where to play</div><p><b>Premium stress graduates</b>, days 60–120. Not clinical care, not curious beginners (Headspace and Calm own them), not new countries or employers for now.</p></div>
+    <div class="step"><div class="q"><span class="num" style="background:var(--coral)">3</span>How to win</div><p><b>Fable Steady</b>: a graduation moment, a personal plan, short non-clinical skills, check-ins, a "Steady buddy" and a one-tap return. Hard to copy because it rests on personal history.</p></div>
+    <div class="step"><div class="q"><span class="num" style="background:var(--sun)">4</span>Capabilities</div><p><b>Build</b> personalization, habit design and skills content. <b>Buy or partner</b> for safety, privacy, messaging and experimentation tools.</p></div>
+    <div class="step"><div class="q"><span class="num" style="background:var(--navy)">5</span>Management system</div><p>One North Star, weekly squad reviews, monthly cohort and safety reviews, and <b>four experiments with kill thresholds set in advance</b>.</p></div>
+   </div>
+   <div class="grid" style="gap:14px">
+    <div class="stamp"><p style="font-size:15px"><b>No open community or social feed about mental-health struggles</b>, the Growth team's bet. It would pull 14 people into moderation and safety work, and keep users tied to the identity of "someone going through something", the opposite of graduation.</p><p class="small mt-s">Social stays limited to sharing <i>practice</i>, never problems.</p></div>
+    <div class="card">
+     <div class="box-h" style="color:var(--mute)">Why the gap is open</div>
+     <svg viewBox="0 0 300 150" width="100%">
+      <g font-family="Inter,sans-serif" font-size="11">
+       <rect x="0" y="0" width="300" height="150" rx="10" fill="#FBF8F3"/>
+       <line x1="150" y1="10" x2="150" y2="140" stroke="#E3DCD0"/><line x1="10" y1="75" x2="290" y2="75" stroke="#E3DCD0"/>
+       <text x="14" y="22" fill="#8A93A0">acute relief</text><text x="232" y="22" fill="#8A93A0">after recovery</text>
+       <text x="14" y="140" fill="#8A93A0">consumer</text><text x="226" y="140" fill="#8A93A0">clinical / B2B</text>
+       <circle cx="230" cy="55" r="16" fill="#8A93A0" opacity=".25"/><text x="230" y="59" text-anchor="middle" fill="#1E2733">Calm</text>
+       <circle cx="200" cy="40" r="18" fill="#8A93A0" opacity=".25"/><text x="200" y="44" text-anchor="middle" fill="#1E2733">Headspace</text>
+       <circle cx="60" cy="50" r="16" fill="#8A93A0" opacity=".25"/><text x="60" y="54" text-anchor="middle" fill="#1E2733">AI chat</text>
+       <circle cx="230" cy="110" r="22" fill="#2E7D6E"/><text x="230" y="114" text-anchor="middle" fill="#fff" font-weight="700">Fable</text>
+      </g>
+     </svg>
+     <p class="small">Incumbents are moving toward clinical care and employers; AI apps face growing regulation. Nobody owns "after".</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 · OKRs -->
+<section class="slide" data-mod="M1 Strategy">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M1</span> OKR cascade</div>
+  <h2>Measure the habit, not the feature.</h2>
+  <div class="okr-obj mt"><small>OBJECTIVE</small>Make Fable people's long-term companion for staying well, not just a rescue in high-stress moments.</div>
+  <div class="krs">
+   <div class="kr" style="border-top-color:var(--lav)"><span class="tag t-kr1 lbl">KR1 · adoption that sticks</span><p>Users reaching day 60 still practicing with their Steady Plan 4 weeks later</p>
+    <div class="bar"><u style="width:20%;background:var(--lav)"></u></div><div class="bar-l"><span>0% (no plan yet)</span><span>→ 20%</span></div></div>
+   <div class="kr" style="border-top-color:var(--teal);position:relative"><span class="ns">NORTH STAR</span><span class="tag t-kr2 lbl">KR2 · habit</span><p>Users past day 90 practicing on at least 3 days a week</p>
+    <div class="bar"><i style="width:20%;background:var(--teal)"></i><u style="width:10%;background:var(--teal)"></u></div><div class="bar-l"><span>~10%</span><span>→ 20%</span></div></div>
+   <div class="kr" style="border-top-color:var(--coral)"><span class="tag t-kr3 lbl">KR3 · retention</span><p>Day-120 retention of users who joined during a stressful period</p>
+    <div class="bar"><i style="width:30%;background:var(--coral)"></i><u style="width:20%;background:var(--coral)"></u></div><div class="bar-l"><span>~20%</span><span>→ 30%</span></div></div>
+   <div class="kr" style="border-top-color:var(--sun)"><span class="tag t-rev lbl">Revenue check</span><p>Premium renewal among subscribers past day 90</p>
+    <div class="bar"><i style="width:50%;background:var(--sun)"></i><u style="width:40%;background:var(--sun)"></u></div><div class="bar-l"><span>~40%</span><span>→ 50%</span></div></div>
+  </div>
+  <div class="chain mt">
+   <span style="background:var(--lav-l);color:#3C3170">the step is taken</span><i>→</i>
+   <span style="background:var(--teal-l);color:#1C4F45">the habit forms</span><i>→</i>
+   <span style="background:var(--coral-l);color:#8A3322">the habit keeps users</span><i>→</i>
+   <span style="background:var(--sun-l);color:#7A5410">staying turns into renewals</span>
+  </div>
+  <div class="signal"><span><b>Guardrails:</b> the wellbeing score doesn't fall · notification opt-outs don't rise · no heavy-handed paywall at graduation</span></div>
+  <p class="small mt-s">Baselines are estimates from the scenario; replace them with real data.</p>
+ </div>
+</section>
+
+<!-- 5 · M1 FINDING -->
+<section class="slide" data-mod="M1 Strategy">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M1</span> One real finding · key takeaway</div>
+  <h2>The stress test found an output disguised as an outcome in my own KRs.</h2>
+  <div class="lab">
+   <div class="col">
+    <div class="card find">
+     <div class="box-h">Finding · skeptical CSO review</div>
+     <p style="font-size:15px">KR1 measured whether users <b>start</b> a Steady Plan. That's adoption of our own feature: we control who sees it, and automatic sign-ups can inflate it. There was also <b>no revenue measure</b>, even though the board funded this to keep paying users.</p>
+     <div class="chg"><div class="bef">35% of day-60 users start a Steady Plan</div><div class="arr">→</div><div class="aft">20% still practicing with the plan 4 weeks later</div></div>
+     <div class="chg"><div class="bef">no revenue measure</div><div class="arr">→</div><div class="aft">Revenue check: renewal past day 90, ~40% → 50%</div></div>
+    </div>
+    <div class="card"><div class="box-h" style="color:var(--mute)">Changed vs. defended</div>
+     <div class="cd"><span class="tag t-kr2">Changed</span><p>Run experiment E1 before committing the full budget: do graduates even <i>want</i> a practice once they feel fine?</p></div>
+     <div class="cd"><span class="tag t-no">Defended</span><p>The stress-graduate focus and the hard no on community. Employer sales stay a fallback if E1 fails (under 8% still practicing).</p></div>
+    </div>
+   </div>
+   <div class="col">
+    <div class="take">
+     <div class="box-h">Key takeaway · Module 1</div>
+     <p>Strategy is a set of choices about where to play, how to win and what to say no to. If it gives up nothing valuable, it isn't choosing.</p>
+     <ul>
+      <li>Start with an honest diagnosis: "users are bored" would have led to "more content". The truth was that Fable works <i>too</i> well.</li>
+      <li>The five Playing to Win choices must fit together, top to bottom.</li>
+      <li>OKRs are the bridge to daily work, and a key result measures a change in behavior, not something shipped.</li>
+      <li>Decide without perfect data: make a provisional bet and agree the trigger that would change it.</li>
+     </ul>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 · M2 SORT -->
+<section class="slide" data-mod="M2 Roadmap">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M2</span> Sort the backlog · rocks first, then hard nos</div>
+  <h2>14 requests, scored against the KR rates rather than popularity.</h2>
+  <div class="grid mt" style="grid-template-columns:1.15fr 1fr;align-items:stretch;min-height:380px">
+   <div class="matrix">
+    <div class="ax y">High impact</div>
+    <div class="quad q-now"><h4>Do now</h4><span class="chip rock">Notification fix</span><span class="chip rock">Streak of practice days</span></div>
+    <div class="quad q-plan"><h4>Plan carefully</h4><span class="chip rock">Personalized content library</span><span class="chip">AI check-ins (next quarter's first rock)</span><span class="chip">Load time</span></div>
+    <div class="ax y">Low impact</div>
+    <div class="quad q-gap"><h4>Fill gaps</h4><span class="chip">Crisis mode → return path</span><span class="chip">WCAG 2.1 (legal)</span><span class="chip">Interface-only localization</span></div>
+    <div class="quad q-avoid"><h4>Avoid</h4><span class="chip nochip">Onboarding redesign</span><span class="chip nochip">Web version</span><span class="chip nochip">Therapist matching</span><span class="chip">Social sharing</span><span class="chip">Apple Watch</span><span class="chip">Full localization</span><span class="chip">Fable for Teams*</span></div>
+    <div></div><div class="ax">Low effort (≤3 person-months)</div><div class="ax">High effort</div>
+   </div>
+   <div class="card">
+    <div class="box-h" style="color:var(--mute)">RICE score (reach × impact × confidence ÷ effort)</div>
+    <div class="rice" id="rice"></div>
+    <p class="small mt-s"><span class="chip rock" style="margin:0">rock</span> picked this quarter &nbsp; <span class="chip nochip" style="margin:0">hard no</span> &nbsp; *a strategic option if E1 fails</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 · M2 ROADMAP (mirrors the Module 2 roadmap page) -->
+<section class="slide" data-mod="M2 Roadmap">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M2</span> Fable Steady roadmap · Now / Next / Later</div>
+  <div class="krstrip">
+   <span><b class="k1">KR1</b> 20% of day-60 users still practicing 4 weeks later</span>
+   <span><b class="k2">KR2</b> 3+ practice days a week past day 90, ~10% → 20%</span>
+   <span><b class="k3">KR3</b> day-120 retention, ~20% → 30%</span>
+  </div>
+  <div class="rm">
+   <div class="rmcol now">
+    <div class="rmh"><b>Now</b><span>0–3 months · committed</span></div>
+    <div class="rmc"><div class="rmt"><h4>Reminders at the right time</h4><em>Committed</em></div><p>We bet on-time reminders help more stress graduates practice 3+ days a week, with fewer opt-outs.</p><div class="rmo">Check-in &amp; Return squad</div><div class="rms"><b class="k2">KR2</b> ≥95% on time, opt-outs flat or down</div></div>
+    <div class="rmc"><div class="rmt"><h4>Daily streak of practice days</h4><em>Committed</em></div><p>Forgiving: stays alive at 3 practice days a week, so one missed day never resets it.</p><div class="rmo">Growth + Graduate &amp; Plan</div><div class="rms"><b class="k2">KR2</b> more users on 3+ days, wellbeing holds</div></div>
+    <div class="rmc"><div class="rmt"><h4>Personalized content library</h4><em>Committed</em></div><p>Fills each day-60 Steady Plan with content matched to the user's needs and history.</p><div class="rmo">Steady Studio + Graduate &amp; Plan</div><div class="rms"><b class="k1">KR1</b> +20% week-4 routine vs. generic (E2)</div><div class="rmw">Riskiest dependency: two Next bets need its tagging.</div></div>
+   </div>
+   <div class="rmcol next">
+    <div class="rmh"><b>Next</b><span>3–6 months · sequenced</span></div>
+    <div class="rmc"><div class="rmt"><h4>AI daily check-ins</h4><em>Not started</em></div><div class="rms"><b class="k3">KR3</b> returns up, opt-outs ≤ +2 pts</div><div class="rmw">Waits for: the tagged library and approved templates.</div></div>
+    <div class="rmc"><div class="rmt"><h4>One-tap return path</h4><em>Not started</em></div><div class="rms"><b class="k3">KR3</b> lapsed users come back</div><div class="rmw">Waits for: check-in signals and a clinical review.</div></div>
+    <div class="rmc"><div class="rmt"><h4>Faster ritual &amp; sleep path</h4><em>Not started</em></div><div class="rms"><b class="k2">KR2</b> 4.2s → under 2s</div><div class="rmw">Waits for: Now data on where slow loading costs practice days.</div></div>
+    <div class="rmc"><div class="rmt"><h4>Steady buddy · Steady inside premium</h4><em>Not started</em></div><div class="rms"><b class="k2">KR2</b> / <b class="rv">Rev</b> renewal ~40% → 50%</div><div class="rmw">Waits for: E4 ≥10% clicks · E1 shows graduates take up the plan.</div></div>
+   </div>
+   <div class="rmcol later">
+    <div class="rmh"><b>Later</b><span>6–12 months · bets</span></div>
+    <div class="rmc"><div class="rmt"><h4>ML personalization</h4><em>Bet</em></div><div class="rms">only if E2 shows a clear win</div></div>
+    <div class="rmc"><div class="rmt"><h4>Skills programs + evidence</h4><em>Bet</em></div><div class="rms">Steady users stay well longer</div></div>
+    <div class="rmc"><div class="rmt"><h4>Steady circles</h4><em>Bet</em></div><div class="rms">day-180 retention up</div></div>
+    <div class="rmc"><div class="rmt"><h4>Localization · Fable for Teams</h4><em>Bet</em></div><div class="rms">only if ≥5% speak ES/PT · only if E1 fails</div></div>
+   </div>
+  </div>
+  <div class="nos">
+   <div class="nosh">Not doing this quarter · hard nos</div>
+   <div class="no2"><b>Therapist-matching premium</b><span>Breaks the non-clinical rule; does nothing for users who already feel better.</span></div>
+   <div class="no2"><b>Onboarding redesign</b><span>The 40% drop-off is real, but every KR measures users from day 60 on.</span></div>
+   <div class="no2"><b>Web version</b><span>Most requested, but the ritual happens on a phone; it adds no practice days.</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 · M2 FINDING -->
+<section class="slide" data-mod="M2 Roadmap">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M2</span> One real finding · key takeaway</div>
+  <h2>A bug fix beat every new feature by 4×.</h2>
+  <div class="lab">
+   <div class="col">
+    <div class="card find">
+     <div class="box-h">Finding · RICE plus a red team on the sort</div>
+     <div class="duel">
+      <div><b>6.67</b><span>Notification fix</span></div>
+      <i>vs</i>
+      <div class="lo"><b>1.60</b><span>next best item, the streak</span></div>
+     </div>
+     <p style="font-size:14.5px">It reaches every user with reminders, the bug is certain, and a reminder at 3 a.m. breaks the exact habit KR2 counts. The red team then put a test on my own top pick:</p>
+     <div class="chg"><div class="bef">"Notification fix is the top lever for KR2"</div><div class="arr">→</div><div class="aft">If under 5% of reminders arrive at the wrong time, it becomes a normal bug fix, not a rock. A 1-day log query settles it.</div></div>
+    </div>
+    <div class="card"><div class="box-h" style="color:var(--mute)">The hard no that hurt</div><p style="font-size:14px">The onboarding redesign. The 40% week-one drop-off is real, but Fable loses its best users at days 90–120, so fixing week one wouldn't move any KR.</p></div>
+   </div>
+   <div class="col">
+    <div class="take">
+     <div class="box-h">Key takeaway · Module 2</div>
+     <p>Put the rocks in first. A strategic bet that never gets people and budget is only an intention.</p>
+     <ul>
+      <li>Rank against the rate you're trying to move: the most-requested items scored lowest.</li>
+      <li>A hard no only counts if you can defend it, and at least one should feel uncomfortable.</li>
+      <li>A roadmap is a public bet: Now is committed, Next is sequenced by dependency, Later is honest about confidence.</li>
+      <li>Double the effort estimate, and lower the impact one step, whenever the effect is unproven.</li>
+     </ul>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 · M3 CHARTER -->
+<section class="slide" data-mod="M3 Team">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M3</span> Team charter · what we own and how we decide</div>
+  <h2>Ownership follows the user's journey, and one outcome sits above it.</h2>
+  <div class="life">
+   <div style="position:relative;height:20px;margin:0 0 2px">
+    <span class="tick" style="left:0%;transform:none">day 0</span><span class="tick" style="left:37.5%">45</span><span class="tick" style="left:50%">60</span><span class="tick" style="left:75%">90</span><span class="tick" style="left:100%;transform:translateX(-100%)">120</span>
+   </div>
+   <div class="track"><div class="band" style="left:0;right:0;background:var(--ink);color:#fff"><b>Product Leader · KR3, day-120 retention ~20% → 30%, which every squad serves</b><span style="opacity:.75">plus premium renewal past day 90 (~40% → 50%), jointly with Growth</span></div></div>
+   <div class="track">
+    <div class="band" style="left:0;width:37%;background:#EEE8DE"><b>PM 1 · days 0–44</b><span>cohort tag + does finishing onboarding predict day-90 retention?</span></div>
+    <div class="band" style="left:37.6%;right:0;background:var(--lav-l);color:#3C3170"><b>PM 2 · squad "Graduate &amp; Plan" · day 45 on</b><span>graduation · KR1 · KR2 (North Star) · the library's matching rules</span></div>
+   </div>
+   <div class="track"><div class="band" style="left:0;right:0;background:var(--teal-l);color:#1C4F45"><b>PM 3 · squad "Check-in &amp; Return"</b><span>reminders from day 0 · AI check-ins from day 45 · the notification budget across all teams · the return path</span></div></div>
+   <div class="grid g3 mt-s" style="gap:10px">
+    <div class="card mini"><b>Steady Studio</b><div class="small">content lead + clinical advisor: tag and fill the library, write the clinical prompt templates</div></div>
+    <div class="card mini"><b>Growth team</b><div class="small">acquisition, pricing, the paywall, Steady buddy and circles</div></div>
+    <div class="card mini"><b>External bench</b><div class="small">counsel signs off wellness-not-treatment framing; a data contractor only if E2 justifies ML</div></div>
+   </div>
+  </div>
+  <div class="grid mt-s" style="grid-template-columns:1fr 1fr;gap:12px">
+   <div class="card mini"><div class="box-h" style="color:var(--lav)">Joint calls, with clocks</div>
+    <ul class="tight"><li><b>Streak rules and graduation offer:</b> PM 2 drafts; Growth has 2 working days to object.</li><li><b>Any reminder or message change:</b> PM 3 + the stage PM; opt-outs stay within +2 points.</li><li><b>Copy that could read as clinical:</b> to the advisor and counsel ≥5 working days before release.</li></ul></div>
+   <div class="card mini"><div class="box-h" style="color:var(--teal)">Who decides</div>
+    <ul class="tight"><li><b>Stage owners</b> decide what ships in their stage; <b>the content lead</b> decides how content is made.</li><li><b>PM 3</b> can block any message that breaks the notification budget.</li><li><b>Product Leader:</b> moves between Now/Next/Later, engineer moves, the 15–20% reserve.</li></ul></div>
+  </div>
+  <div class="ladder mt-s">
+   <div class="rung"><span class="w">≤ 2 days</span><b>Settle it between you</b>pick what does more for the North Star</div>
+   <div class="rung"><span class="w">next weekly review</span><b>One-page decision note</b>never a Slack thread</div>
+   <div class="rung"><span class="w">≤ 3 days / ≤ 1 week</span><b>Product Leader decides</b>or the CEO if Growth disagrees</div>
+   <div class="rung veto-r"><span class="w">always</span><b>⛨ Clinical veto</b>no one can override it</div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 · M3 FINDING -->
+<section class="slide" data-mod="M3 Team">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M3</span> One real finding · key takeaway</div>
+  <h2>A charter written in values isn't a charter.</h2>
+  <div class="lab">
+   <div class="col">
+    <div class="card find">
+     <div class="box-h">Finding · the review question</div>
+     <p class="q-big">"Does every line name a specific team, role or product area, rather than a value like 'collaboratively'?"</p>
+     <p style="font-size:14.5px">My first draft didn't pass. It used "I/me", a vague "two owners", and titles ("CPO", "Head of Growth") that weren't in the org. Later rounds added clocks to every overlap.</p>
+     <div class="chg"><div class="bef">"two owners" · "I decide" · CPO</div><div class="arr">→</div><div class="aft">PM 2 drafts, Growth has 2 working days to object · Product Leader · CEO within 1 week</div></div>
+     <div class="chg"><div class="bef">"the content team owns content"</div><div class="arr">→</div><div class="aft">Steady Studio tags and fills; PM 2 owns the matching rules; E2 decides if it goes beyond rules</div></div>
+    </div>
+   </div>
+   <div class="col">
+    <div class="take">
+     <div class="box-h">Key takeaway · Module 3</div>
+     <p>Structure makes soft skills last. Write down ownership, decision rights and success criteria, and you stop managing by instinct.</p>
+     <ul>
+      <li>The test: could a new PM read it on day one and know exactly what to do?</li>
+      <li>Split retention three ways so no one owns everything: habit (PM 2), win-back (PM 3), the overall outcome (Product Leader).</li>
+      <li>Every overlap gets a named joint call, a deadline and a number to protect.</li>
+      <li>Stop / Start / Continue: stop solving it yourself; start creating context others can act on.</li>
+     </ul>
+    </div>
+    <div class="card"><div class="box-h" style="color:var(--mute)">Written down, not assumed</div><p style="font-size:14px">"Retained at day 120" = at least one session in days 114–120. It's a working assumption, to be confirmed with data, so two teams can't measure KR3 two different ways.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 · M4 MESSAGE -->
+<section class="slide" data-mod="M4 Stakeholder">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M4</span> Stakeholder message · a hard no to the Growth team lead</div>
+  <h2>No onboarding redesign this quarter, said so it holds.</h2>
+  <div class="grid mt" style="grid-template-columns:1.7fr 1fr;align-items:start">
+   <div class="msg">
+    Hello, <span class="seg s1">Two things are moving forward for Growth this quarter. Your team owns the daily routine streak, one of our three rocks. We're also shipping a one-question tag at signup ("what brings you to Fable?"), so you can split week-one drop-off by cohort for the first time.</span>
+    <span class="seg s2">We are not redesigning the onboarding flow this quarter.</span>
+    <span class="seg s3">Our churn happens at days 90–120, not in week one, and the redesign would pull design time that all three rocks need. We're fixing the notification system: reminders will arrive at the user's chosen ritual time instead of 3 a.m., which helps users across the whole lifecycle, including the stretch where we lose them.</span>
+    <span class="seg s4">I know the 40% drop-off is the number you're trying to move, and I looked at it closely before making this call. This costs you: your activation work won't get help from the product team this quarter. If you disagree, the charter's escalation path is open to you, and I'd rather you use it than have this sit unresolved.</span>
+    <span class="seg s7">Next step: I'll send you the first cohort data from the tag in two weeks' time. If it shows week-one drop-off predicts churn at days 90–120, bring a one-page decision note to the weekly squad review, and we'll weigh the redesign against the roadmap together. Happy to walk through the churn data with you this week if that's useful.</span>
+   </div>
+   <div class="card">
+    <div class="box-h" style="color:var(--mute)">The four moves</div>
+    <div class="legend">
+     <div><i class="s1"></i><p><b>1 · Lead with what stays open</b><span>a rock they own, and new data</span></p></div>
+     <div><i class="s2"></i><p><b>2 · Say it plainly</b><span>one sentence that can be repeated as a no</span></p></div>
+     <div><i class="s3"></i><p><b>&nbsp;&nbsp;&nbsp;… with the real reason</b><span>churn is at days 90–120, not week one</span></p></div>
+     <div><i class="s4"></i><p><b>3 · Firm on the call, warm with the person</b><span>names their 40%, names the cost, opens the escalation path</span></p></div>
+     <div><i class="s7"></i><p><b>4 · Offer the path forward</b><span>a step I own, with a date</span></p></div>
+    </div>
+    <div class="stamp mt" style="padding:12px 14px"><p style="font-size:13px">The no traces back to agreed rules, not opinion: M1's churn data, M2's hard no and M3's escalation path.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 · M4 FINDING -->
+<section class="slide" data-mod="M4 Stakeholder">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M4</span> One real finding · key takeaway</div>
+  <h2>A promise you can't keep on your own timeline is just a maybe.</h2>
+  <div class="lab">
+   <div class="col">
+    <div class="card find">
+     <div class="box-h">Finding · two rounds of review, read as the Growth lead</div>
+     <p style="font-size:14.5px"><b>Round 1</b> caught a soft no: "not on the roadmap this quarter" and "I can commit to rescope… as long as we improve retention" both read as maybes.</p>
+     <div class="chg"><div class="bef">"I can commit to rescope in the next quarters"</div><div class="arr">→</div><div class="aft">"We are not redesigning the onboarding flow this quarter."</div></div>
+     <p style="font-size:14.5px;margin-top:12px"><b>Round 2</b> caught a subtler gap: in two weeks the new tag can't show whether week-one users churn at day 90. None of them will be there yet.</p>
+     <div class="chg"><div class="bef">Reopen if 2-week tag data predicts day-90 churn</div><div class="arr">→</div><div class="aft">Reopen if <b>existing</b> day-90 retention, split by onboarding completion, shows a clear gap</div></div>
+    </div>
+   </div>
+   <div class="col">
+    <div class="take">
+     <div class="box-h">Key takeaway · Module 4</div>
+     <p>A no holds only if there's one way to hear it. Be firm on the decision and warm with the person.</p>
+     <ul>
+      <li>Alignment is won before the room: map formal and informal power.</li>
+      <li>Find out <i>why</i> someone resists (logic, interest or identity) before trying to move them. More data only fixes one of the three.</li>
+      <li>Lead with interest, not position, and know your BATNA (your best fallback if you can't agree).</li>
+      <li>Bottom line up front: the ask, the trade-off and the reason to trust it.</li>
+     </ul>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 · M5 BUSINESS CASE -->
+<section class="slide" data-mod="M5 Business case">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M5</span> Business case · Rock 3, the personalized content library</div>
+  <h2>Turn the biggest churn point into renewal revenue, without spending on acquisition.</h2>
+  <div class="grid mt-s" style="grid-template-columns:1.35fr 1fr;align-items:start">
+   <div>
+    <div class="box-h" style="color:var(--mute)">Expected return · every number is an assumption</div>
+    <div class="math">
+     <div class="n"><b>30,000</b><span>premium users reach day 60 / quarter</span></div><span class="op">×</span>
+     <div class="n"><b>+5 pts</b><span>renewal lift, half the target</span></div><span class="op">=</span>
+     <div class="n"><b>6,000</b><span>extra renewals a year</span></div><span class="op">×</span>
+     <div class="n"><b>$56</b><span>contribution each ($70 × 80% margin)</span></div><span class="op">=</span>
+     <div class="n big"><b>$336k</b><span>a year ($420k revenue)</span></div>
+    </div>
+    <svg viewBox="0 0 560 74" width="100%" style="margin-top:14px">
+     <g font-family="Inter,sans-serif" font-size="12">
+      <rect x="0" y="22" width="560" height="22" rx="6" fill="#EEE8DE"/>
+      <rect x="0" y="22" width="213" height="22" rx="6" fill="#D2604A"/>
+      <line x1="392" y1="16" x2="392" y2="50" stroke="#1E2733" stroke-width="2" stroke-dasharray="3 3"/>
+      <rect x="0" y="22" width="560" height="22" rx="6" fill="none" stroke="#2E7D6E" stroke-width="2"/>
+      <text x="0" y="13" fill="#D2604A" font-weight="600">break-even ~1.9 pts (~2,300 renewals)</text>
+      <text x="392" y="64" text-anchor="middle" fill="#1E2733">a 30% miss (3.5 pts) still clears it</text>
+      <text x="560" y="13" text-anchor="end" fill="#2E7D6E" font-weight="600">target 5 pts</text>
+     </g>
+    </svg>
+    <div class="ue">
+     <div><b>$130k</b><span>year-one cost: build + upkeep + analytics</span></div>
+     <div><b>~$22</b><span>cost per extra renewal</span></div>
+     <div><b>2.6 : 1</b><span>year one, below the 3 : 1 line</span></div>
+     <div><b>4.2 : 1</b><span>over two years</span></div>
+    </div>
+    <div class="tl">
+     <div><b>Feb–Mar 2027</b><span>50/50 test</span></div>
+     <div class="hot"><b>31 Mar 2027</b><span>kill read</span></div>
+     <div><b>1 Apr 2027</b><span>roll out to all</span></div>
+     <div><b>30 Sep 2027</b><span>first 1,500 renewals</span></div>
+     <div><b>~May 2028</b><span>payback, ~13 months</span></div>
+    </div>
+   </div>
+   <div>
+    <div class="box-h" style="color:var(--mute)">Assumptions, riskiest first</div>
+    <div class="assump">
+     <div class="as"><span class="rk">1</span><span><b>Practice leads to payment.</b> If wrong, usage rises but revenue doesn't.</span><span class="risk"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+     <div class="as"><span class="rk">2</span><span><b>Personal beats generic</b> by ≥20% at week 4. If wrong, the matching is wasted spend.</span><span class="risk"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+     <div class="as"><span class="rk">3</span><span><b>Volume and money:</b> 30k a quarter, $70 a year, 80% margin, ~12 more months.</span><span class="risk"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div>
+    </div>
+    <div class="box-h mt-s" style="color:var(--coral)">Kill criterion · a floor, not the goal</div>
+    <div class="killv">
+     <div><b>Metric</b>Feb 2027 day-60 premium users completing their plan 3+ times a week in week 4, personal vs. generic (random 50/50)</div>
+     <div><b>Threshold</b>Personal ≥20% higher (relative), with a wellbeing score no lower</div>
+     <div><b>Deadline</b>Read once on 31 March 2027</div>
+     <div class="last"><b>If missed</b>Generic plan for everyone (keep the tags), stop new formats, ~$80k back to the Q2 pool, 2 engineers to AI check-ins on 1 April, 5 points out of the forecast.</div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 · M5 FINDING -->
+<section class="slide" data-mod="M5 Business case">
+ <div class="inner">
+  <div class="kicker"><span class="pill">M5</span> One real finding · key takeaway</div>
+  <h2>The honest numbers made the case weaker, and more believable.</h2>
+  <div class="lab">
+   <div class="col">
+    <div class="card find">
+     <div class="box-h">Finding · CFO review with the four checks</div>
+     <div class="chg"><div class="bef">$12 a month, borrowed from another case</div><div class="arr">→</div><div class="aft">$70 a year, used consistently</div></div>
+     <div class="chg"><div class="bef">counted revenue: $70 per renewal</div><div class="arr">→</div><div class="aft">counted contribution: $56 after margin ($43 if churn is 10 points higher)</div></div>
+     <div class="chg"><div class="bef">engineering only: $90k</div><div class="arr">→</div><div class="aft">full year-one cost: $130k incl. upkeep and analytics</div></div>
+     <div class="chg"><div class="bef">"reconsider if engagement doesn't improve"</div><div class="arr">→</div><div class="aft">metric · threshold · deadline · consequence, with people and money moving</div></div>
+     <p style="font-size:14px;margin-top:12px">Result: break-even rose from <b>1.1 to 1.9 points</b>, and year one dropped below 3 : 1. But a 30% miss on the lift still clears break-even, and it reaches 4.2 : 1 over two years.</p>
+    </div>
+   </div>
+   <div class="col">
+    <div class="take">
+     <div class="box-h">Key takeaway · Module 5</div>
+     <p>A kill criterion is a floor agreed in advance: metric, threshold, deadline and consequence. Otherwise the room decides.</p>
+     <ul>
+      <li>Translate product outcomes into financial ones: a lift in renewal becomes contribution per cohort.</li>
+      <li>A bet costs more than its engineering estimate. Count upkeep, team time and the opportunity cost.</li>
+      <li>The riskiest assumption decides what you build and test first.</li>
+      <li>Here the scarce resource isn't the $130k. It's the content team's time, and the kill line protects it.</li>
+     </ul>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 15 · THREAD -->
+<section class="slide" data-mod="Reflection">
+ <div class="inner">
+  <div class="kicker">The structure · one thread through five deliverables</div>
+  <h2>Each deliverable says no to something, and agrees in advance what would change it.</h2>
+  <div class="thread">
+   <div class="node"><div class="dot" style="background:var(--lav)">M1</div><h4>Strategy</h4><div class="small">choose who you serve</div><div class="no"><b>NO TO</b>an open mental-health community</div><div class="no yes"><b>UNLESS</b>E1 shows graduates don't stay</div></div>
+   <div class="node"><div class="dot" style="background:var(--teal)">M2</div><h4>Roadmap</h4><div class="small">choose what moves the KR</div><div class="no"><b>NO TO</b>therapist matching, onboarding, web</div><div class="no yes"><b>UNLESS</b>the roadmap is reopened at the quarterly review</div></div>
+   <div class="node"><div class="dot" style="background:var(--coral)">M3</div><h4>Team</h4><div class="small">choose who decides</div><div class="no"><b>NO TO</b>shared, unnamed ownership; clinical creep</div><div class="no yes"><b>UNLESS</b>a decision note escalates it</div></div>
+   <div class="node"><div class="dot" style="background:var(--sun)">M4</div><h4>Stakeholder</h4><div class="small">deliver the choice</div><div class="no"><b>NO TO</b>Growth's onboarding ask</div><div class="no yes"><b>UNLESS</b>day-90 data shows onboarding predicts retention</div></div>
+   <div class="node"><div class="dot" style="background:var(--ink)">M5</div><h4>Business case</h4><div class="small">commit to stopping</div><div class="no"><b>NO TO</b>more funding below the floor</div><div class="no yes"><b>UNLESS</b>personal beats generic by ≥20%</div></div>
+  </div>
+  <div class="tk">
+   <div class="card"><div class="m">M1</div><p>Choose, and test the riskiest choice first.</p></div>
+   <div class="card"><div class="m">M2</div><p>Rocks first; rank against the rate, not the request.</p></div>
+   <div class="card"><div class="m">M3</div><p>Name owners and clocks, not values.</p></div>
+   <div class="card"><div class="m">M4</div><p>One way to hear the no, and a real way back in.</p></div>
+   <div class="card"><div class="m">M5</div><p>Metric, threshold, deadline, consequence.</p></div>
+  </div>
+  <div class="card mt" style="background:var(--teal-l);border-color:#BFE0D7;text-align:center">
+   <p style="font-size:15.5px"><b>What happens next: E1 decides everything.</b> ≥20% of graduates still practicing → ship Steady · 8–20% → iterate · under 8% → change course to a return path or Fable for Teams.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 16 · INSIGHTS -->
+<section class="slide" data-mod="Reflection">
+ <div class="inner">
+  <div class="kicker">Individual insights</div>
+  <h2>What the course changed for me.</h2>
+  <div class="ins mt">
+   <div class="insc" style="--c:var(--coral);--cl:var(--coral-l)">
+    <div class="ico"><svg viewBox="0 0 48 48" width="44" height="44"><path d="M6 38 L18 22 L26 30 L34 16 L42 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="16" r="4" fill="currentColor"/></svg></div>
+    <div class="ins-k">Friction</div>
+    <h3>Deciding without real data</h3>
+    <p>The case had no user numbers, so retention baselines, RICE scores and the business case all rested on assumptions. I labelled every estimate and ranked the assumptions by how fatal each would be if wrong. Then I set kill criteria so the riskiest one gets tested first, through E1: do graduates want to keep practicing once they feel fine?</p>
+    <div class="ins-q">Making the assumptions explicit turned the gap into a test plan.</div>
+   </div>
+   <div class="insc" style="--c:var(--teal);--cl:var(--teal-l)">
+    <div class="ico"><svg viewBox="0 0 48 48" width="44" height="44"><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="24" cy="24" r="2.5" fill="currentColor"/></svg></div>
+    <div class="ins-k">Key learnings</div>
+    <h3>Stress-test before anyone else does</h3>
+    <p>During the course I built reusable skills that challenge my drafts the way a senior reviewer would: a skeptical CSO review for strategy, a CFO check for business cases, a team charter builder and a hard-no message reviewer. I'll keep using them on real strategies.</p>
+    <div class="ins-tags"><span>Write down the hard no</span><span>Outcomes, not features shipped</span><span>Kill criterion before you start</span></div>
+   </div>
+   <div class="insc" style="--c:var(--lav);--cl:var(--lav-l)">
+    <div class="ico"><svg viewBox="0 0 48 48" width="44" height="44"><path d="M24 6 a12 12 0 0 1 7 21.7 V33 H17 v-5.3 A12 12 0 0 1 24 6z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 39 h12 M20 43 h8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></div>
+    <div class="ins-k">Aha moment</div>
+    <h3>I already did much of this, but not as one structure</h3>
+    <p>It clicked when I saw the hard no from my strategy carry through every deliverable after it: the roadmap's hard nos, the charter's out-of-scope list, the message to the Growth lead, and finally the kill line.</p>
+    <div class="ins-q">Strategy stopped being a document and became a chain of decisions, each one making the next easier.</div>
+   </div>
+  </div>
+  <div style="text-align:center;margin-top:26px">
+   <a class="repo-btn" href="https://github.com/Maznica/product-leadership-final" target="_blank" rel="noopener">View the full project on GitHub</a>
+   <p class="small mt-s">Michal Masika · Product Leadership · Product School · November 2026</p>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<div class="hint">← → or space to navigate</div>
+<div class="ctrl"><span class="count" id="count"></span><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+
+<script>
+(function(){
+  // RICE bars
+  const rice=[
+    ['Notification fix',6.67,'rock'],['Practice-day streak',1.60,'rock'],['AI check-ins',0.67,'plan'],['Content library',0.67,'rock'],
+    ['Load time',0.50,'plan'],['Crisis → return',0.40,'gap'],['WCAG 2.1',0.17,'gap'],['Onboarding redesign',0.15,'no'],
+    ['Social sharing',0.10,'avoid'],['Web version',0.01,'no'],['Therapist matching',0.01,'no']
+  ];
+  const col={rock:'#1E2733',plan:'#6E5FB0',gap:'#D99A2B',no:'#D2604A',avoid:'#B9B1A4'};
+  const el=document.getElementById('rice');
+  rice.forEach(([n,v,k])=>{
+    const w=Math.max(1.2,v/6.67*100);
+    el.insertAdjacentHTML('beforeend',`<div class="r"><span>${n}</span><span class="t"><i style="width:${w}%;background:${col[k]}"></i></span><b>${v.toFixed(2)}</b></div>`);
+  });
+
+  const slides=[...document.querySelectorAll('.slide')];
+  const nav=document.getElementById('modnav');
+  const mods=[...new Set(slides.map(s=>s.dataset.mod))];
+  mods.forEach(m=>{
+    const b=document.createElement('button');b.textContent=m;
+    b.onclick=()=>go(slides.findIndex(s=>s.dataset.mod===m));
+    nav.appendChild(b);
+  });
+  let i=0;
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+    document.getElementById('count').textContent=(i+1)+' / '+slides.length;
+    document.querySelector('.hint').style.opacity=i===0?1:0;
+    document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
+    [...nav.children].forEach(b=>b.classList.toggle('on',b.textContent===slides[i].dataset.mod));
+    try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+  }
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.getElementById('next').onclick=()=>go(i+1);
+  document.addEventListener('keydown',e=>{
+    if(e.target.isContentEditable)return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1);}
+    if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(i-1);}
+    if(e.key==='Home')go(0); if(e.key==='End')go(slides.length-1);
+  });
+  const h=parseInt(location.hash.slice(1),10);
+  go(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
